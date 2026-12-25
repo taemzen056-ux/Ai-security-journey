@@ -1,0 +1,170 @@
+
+import datetime
+
+# ==========================================
+# 1. الكلاس الأب CyberScanner
+# ==========================================
+
+class CyberScanner:
+
+    def __init__(self, target_ip):
+        self.target_ip = target_ip
+        self.open_ports = []
+        self._threat_score = 0
+
+    def add_port(self, port):
+        if 1 <= port <= 65535 and port not in self.open_ports:
+            self.open_ports.append(port)
+            print(f"[+] Port {port} added to {self.target_ip}")
+
+    def generate_report(self):
+        timestamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+        print("\n" + "=" * 45)
+        print(f"REPORT TIME : {timestamp}")
+        print(f"TARGET IP   : {self.target_ip}")
+        print(f"OPEN PORTS  : {self.open_ports}")
+        print(f"THREAT SCORE: {self._threat_score}/100")
+
+
+# ==========================================
+# 2. الكلاس الابن الأول WebScanner
+# ==========================================
+
+class WebScanner(CyberScanner):
+
+    def __init__(self, target_ip, domain_name):
+        super().__init__(target_ip)
+
+        self.domain_name = domain_name
+        self.ssl_valid = False
+
+    def check_ssl(self, is_https):
+        self.ssl_valid = is_https
+
+        if not is_https:
+            self._threat_score += 40
+            print(f"[!] Warning: {self.domain_name} lacks SSL encryption!")
+        else:
+            print(f"[✓] SSL verified for {self.domain_name}")
+
+    def generate_report(self):
+        super().generate_report()
+
+        print(f"DOMAIN NAME : {self.domain_name}")
+        print(f"SSL STATUS  : {'Secure' if self.ssl_valid else 'Vulnerable'}")
+        print("=" * 45 + "\n")
+
+
+# ==========================================
+# 3. الكلاس الابن الثاني AIScanner
+# ==========================================
+
+class AIScanner(CyberScanner):
+
+    def __init__(self, target_ip, model_name):
+        super().__init__(target_ip)
+
+        self.model_name = model_name
+        self.vulnerabilities = []
+
+    def test_prompt_injection(self, is_vulnerable):
+        if is_vulnerable:
+            self.vulnerabilities.append("Prompt Injection")
+            self._threat_score += 65
+            print(f"[!] CRITICAL: {self.model_name} is vulnerable to Prompt Injection!")
+        else:
+            print(f"[✓] {self.model_name} passed Prompt Injection check.")
+
+    # Data Poisoning
+    def test_data_poisoning(self, is_poisoned):
+        if is_poisoned:
+            self.vulnerabilities.append("Data Poisoning")
+            self._threat_score += 35
+            print("[!] CRITICAL: Training data poisoning detected!")
+
+    def generate_report(self):
+        super().generate_report()
+
+        print(f"AI MODEL    : {self.model_name}")
+        print(f"AI FLAWS    : {self.vulnerabilities}")
+        print("=" * 45 + "\n")
+
+
+# ==========================================
+# 4. الكلاس الابن الثالث NetworkScanner
+# ==========================================
+
+class NetworkScanner(CyberScanner):
+
+    def __init__(self, target_ip, firewall_active):
+        super().__init__(target_ip)
+
+        self.firewall_active = firewall_active
+
+        if firewall_active == False:
+            self._threat_score += 50
+
+    def generate_report(self):
+        super().generate_report()
+
+        status = "Active" if self.firewall_active else "Disabled"
+
+        print(f"FIREWALL    : {status}")
+        print("=" * 45 + "\n")
+
+
+# ==========================================
+# 5. تجربة تشغيل النظام المتكامل
+# ==========================================
+
+# Web Scanner
+print("\n========== WEB SCANNER ==========")
+
+web_tool = WebScanner("192.168.1.50", "company.com")
+
+web_tool.add_port(80)
+web_tool.check_ssl(False)
+web_tool.generate_report()
+
+
+# AI Scanner
+print("\n========== AI SCANNER ==========")
+
+ai_tool = AIScanner("10.0.0.99", "Llama-3-Enterprise")
+
+ai_tool.add_port(8080)
+ai_tool.test_prompt_injection(True)
+ai_tool.test_data_poisoning(True)
+ai_tool.generate_report()
+
+
+# Network Scanner
+print("\n========== NETWORK SCANNER ==========")
+
+network_tool = NetworkScanner("192.168.1.100", False)
+
+network_tool.add_port(443)
+network_tool.generate_report()
+
+
+# ==========================================
+# 6. التحقق من الوراثة isinstance
+# ==========================================
+
+print("========== INHERITANCE CHECK ==========")
+
+print(
+    "Is web_tool a valid CyberScanner?",
+    isinstance(web_tool, CyberScanner)
+)
+
+print(
+    "Is ai_tool a valid CyberScanner?",
+    isinstance(ai_tool, CyberScanner)
+)
+
+print(
+    "Is network_tool a valid CyberScanner?",
+    isinstance(network_tool, CyberScanner)
+)
